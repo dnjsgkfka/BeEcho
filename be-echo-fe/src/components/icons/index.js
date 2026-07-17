@@ -1,14 +1,14 @@
 import React from "react";
-import { ReactComponent as CameraIconSvg } from "./CameraIcon.svg";
-import { ReactComponent as HomeIconSvg } from "./HomeIcon.svg";
-import { ReactComponent as InfoIconSvg } from "./InfoIcon.svg";
-import { ReactComponent as RotateIconSvg } from "./RotateIcon.svg";
-import { ReactComponent as SettingsIconSvg } from "./SettingsIcon.svg";
-import { ReactComponent as LockIconSvg } from "./LockIcon.svg";
-import { ReactComponent as ChartIconSvg } from "./ChartIcon.svg";
-import { ReactComponent as TrophyIconSvg } from "./TrophyIcon.svg";
-import { ReactComponent as GoogleIconSvg } from "./GoogleIcon.svg";
-import { ReactComponent as CommunityIconSvg } from "./CommunityIcon.svg";
+import CameraIconSvg from "./CameraIcon.svg?react";
+import HomeIconSvg from "./HomeIcon.svg?react";
+import InfoIconSvg from "./InfoIcon.svg?react";
+import RotateIconSvg from "./RotateIcon.svg?react";
+import SettingsIconSvg from "./SettingsIcon.svg?react";
+import LockIconSvg from "./LockIcon.svg?react";
+import ChartIconSvg from "./ChartIcon.svg?react";
+import TrophyIconSvg from "./TrophyIcon.svg?react";
+import GoogleIconSvg from "./GoogleIcon.svg?react";
+import CommunityIconSvg from "./CommunityIcon.svg?react";
 
 export const CameraIcon = () => <CameraIconSvg />;
 

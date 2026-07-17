@@ -2,9 +2,9 @@ import { logWarn } from "../utils/logger";
 
 const MOCK_DELAY = 900;
 const YOLO_BASE_URL =
-  process.env.REACT_APP_TUMBLER_BASE_URL ||
+  import.meta.env.VITE_TUMBLER_BASE_URL ||
   "https://hamhoon-be-echo-be-aeb4cb2.hf.space";
-const YOLO_EXTRA_PATH = process.env.REACT_APP_TUMBLER_PATH || "";
+const YOLO_EXTRA_PATH = import.meta.env.VITE_TUMBLER_PATH || "";
 
 const CANDIDATE_PATHS = [YOLO_EXTRA_PATH, "/predict", "/predict/"];
 

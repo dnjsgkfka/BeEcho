@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { IconButton } from "../ui";
 import { SettingsIcon } from "../icons";
-import { ReactComponent as LogoIcon } from "../icons/LogoIcon.svg";
+import LogoIcon from "../icons/LogoIcon.svg?react";
 import { useAuth } from "../../contexts/AuthContext";
 import { useToast } from "../../contexts/ToastContext";
 import { uploadProfileImage, deleteProfileImage } from "../../services/profile";
