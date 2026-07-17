@@ -1,6 +1,6 @@
 import React from "react";
 import { deriveGradeCode, deriveGradeName } from "../../utils/grade";
-import { ReactComponent as LogoIcon } from "../icons/LogoIcon.svg";
+import LogoIcon from "../icons/LogoIcon.svg?react";
 import "../../styles/share-card.css";
 
 const ShareCard = ({ user, insights, achievements }) => {

@@ -4,15 +4,15 @@ import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
-  apiKey: process.env.REACT_APP_FIREBASE_API_KEY || "api-key",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "api-key",
   authDomain:
-    process.env.REACT_APP_FIREBASE_AUTH_DOMAIN || "project.firebaseapp.com",
-  projectId: process.env.REACT_APP_FIREBASE_PROJECT_ID || "project-id",
+    import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "project.firebaseapp.com",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "project-id",
   storageBucket:
-    process.env.REACT_APP_FIREBASE_STORAGE_BUCKET || "project.appspot.com",
+    import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "project.appspot.com",
   messagingSenderId:
-    process.env.REACT_APP_FIREBASE_MESSAGING_SENDER_ID || "123456789",
-  appId: process.env.REACT_APP_FIREBASE_APP_ID || "app-id",
+    import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "123456789",
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "app-id",
 };
 
 // Firebase 초기화
