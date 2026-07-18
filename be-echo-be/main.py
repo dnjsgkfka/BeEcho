@@ -3,6 +3,10 @@ from fastapi import FastAPI, UploadFile, File
 from ultralytics import YOLO
 from PIL import Image, ImageOps
 from fastapi.middleware.cors import CORSMiddleware
+from database import engine
+from models import models
+
+models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
 
