@@ -5,10 +5,13 @@ from PIL import Image, ImageOps
 from fastapi.middleware.cors import CORSMiddleware
 from database import engine
 from models import models
+from routers import auth
+
 
 models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
+app.include_router(auth.router)
 
 app.add_middleware(
     CORSMiddleware,
