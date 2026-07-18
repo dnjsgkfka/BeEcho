@@ -1,6 +1,10 @@
-fastapi
+﻿fastapi
 uvicorn
 python-multipart
 ultralytics
 pillow
 fastapi-cors
+sqlalchemy
+alembic
+python-jose[cryptography]
+passlib[bcrypt]
