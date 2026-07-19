@@ -1,45 +1,14 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import {
-  signInWithPopup,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged,
-  GoogleAuthProvider,
-  deleteUser,
-  reauthenticateWithPopup,
-  reauthenticateWithCredential,
-  EmailAuthProvider,
-} from "firebase/auth";
-import { auth, googleProvider } from "../config/firebase";
-import {
-  doc,
-  getDoc,
-  setDoc,
-  deleteDoc,
-  collection,
-  query,
-  where,
-  getDocs,
-  updateDoc,
-  writeBatch,
-} from "firebase/firestore";
-import { db } from "../config/firebase";
-import { log, logError, logWarn } from "../utils/logger";
-import {
-  createDefaultUserData,
-  createUserUpdateData,
-  mergeUserData,
-} from "../utils/user";
+import { api, setTokens, clearTokens, getToken } from "../api/client";
+import { logError } from "../utils/logger";
 
 const AuthContext = createContext({
   user: null,
   loading: true,
-  signInWithGoogle: () => Promise.resolve(),
   signInWithEmail: () => Promise.resolve(),
   signUpWithEmail: () => Promise.resolve(),
   logout: () => Promise.resolve(),
-  deleteAccount: () => Promise.resolve(),
+  refreshUser: () => Promise.resolve(),
 });
 
 export const useAuth = () => useContext(AuthContext);
@@ -48,339 +17,70 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // 앱 시작 시 토큰이 있으면 유저 정보 복원
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      if (firebaseUser) {
-        // Firestore에서 사용자 데이터 가져오기
-        const userDocRef = doc(db, "users", firebaseUser.uid);
-        const userDoc = await getDoc(userDocRef);
-
-        if (userDoc.exists()) {
-          const existingData = userDoc.data();
-          const updates = createUserUpdateData(firebaseUser);
-
-          if (Object.keys(updates).length > 0) {
-            await setDoc(userDocRef, updates, { merge: true });
-          }
-
-          setUser(mergeUserData(firebaseUser, existingData, updates));
-        } else {
-          const newUserData = createDefaultUserData(firebaseUser);
-          await setDoc(userDocRef, newUserData);
-          setUser({
-            id: firebaseUser.uid,
-            ...newUserData,
-            groupId: null,
-            isGroupLeader: false,
-          });
-        }
-      } else {
-        setUser(null);
+    const restoreUser = async () => {
+      const token = getToken();
+      if (!token) {
+        setLoading(false);
+        return;
       }
-      setLoading(false);
-    });
-
-    return () => unsubscribe();
+      try {
+        const data = await api.get("/profile/me");
+        setUser(data);
+      } catch {
+        clearTokens();
+      } finally {
+        setLoading(false);
+      }
+    };
+    restoreUser();
   }, []);
-
-  const signInWithGoogle = async () => {
-    try {
-      const result = await signInWithPopup(auth, googleProvider);
-
-      if (result?.user) {
-        const userDocRef = doc(db, "users", result.user.uid);
-        const userDoc = await getDoc(userDocRef);
-
-        const updates = createUserUpdateData(result.user);
-
-        if (Object.keys(updates).length > 0) {
-          if (userDoc.exists()) {
-            await setDoc(userDocRef, updates, { merge: true });
-          } else {
-            // 새 사용자인 경우 전체 데이터 생성
-            const newUserData = {
-              ...createDefaultUserData(result.user),
-              ...updates,
-            };
-            await setDoc(userDocRef, newUserData);
-          }
-        }
-      }
-
-      return result;
-    } catch (error) {
-      if (error.code === "auth/popup-closed-by-user") {
-        log("사용자가 팝업을 닫았습니다.");
-        return null;
-      }
-      // Vercel 배포 시 발생할 수 있는 에러에 대한 더 자세한 로깅
-      if (error.code === "auth/unauthorized-domain") {
-        logError(
-          "구글 로그인 오류: 허가되지 않은 도메인입니다. Firebase Console에서 Authorized domains에 현재 도메인을 추가해주세요.",
-          error
-        );
-      } else if (
-        error.message?.includes("redirect_uri_mismatch") ||
-        error.message?.includes("redirect_uri")
-      ) {
-        logError(
-          "구글 로그인 오류: Google Cloud Console에서 Authorized redirect URIs에 현재 도메인을 추가해주세요.",
-          error
-        );
-      }
-      logError("구글 로그인 오류:", error);
-      throw error;
-    }
-  };
 
   const signInWithEmail = async (email, password) => {
     try {
-      const result = await signInWithEmailAndPassword(auth, email, password);
-      return result;
+      const data = await api.post("/auth/login", { email, password });
+      setTokens(data.access_token, data.refresh_token);
+      const me = await api.get("/profile/me");
+      setUser(me);
     } catch (error) {
-      logError("이메일 로그인 오류:", error);
+      logError("로그인 오류:", error);
       throw error;
     }
   };
 
-  const signUpWithEmail = async (email, password, name) => {
+  const signUpWithEmail = async (email, password, username) => {
     try {
-      const result = await createUserWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-
-      // Firestore에 사용자 데이터 생성
-      const userDocRef = doc(db, "users", result.user.uid);
-      const newUserData = {
-        name: name || "사용자",
-        username: name || "사용자",
-        email: result.user.email,
-        photoURL: null,
-        lp: 0,
-        streakDays: 0,
-        bestStreak: 0,
-        totalSuccessCount: 0,
-        lastSuccessDate: null,
-        createdAt: new Date().toISOString(),
-        groupId: null,
-      };
-
-      await setDoc(userDocRef, newUserData);
-
-      return result;
+      const data = await api.post("/auth/register", { email, password, username });
+      setTokens(data.access_token, data.refresh_token);
+      const me = await api.get("/profile/me");
+      setUser(me);
     } catch (error) {
       logError("회원가입 오류:", error);
       throw error;
     }
   };
 
-  const logout = async () => {
-    try {
-      await signOut(auth);
-      setUser(null);
-    } catch (error) {
-      logError("로그아웃 오류:", error);
-      throw error;
-    }
-  };
-
-  const deleteAccount = async () => {
-    try {
-      const currentUser = auth.currentUser;
-      if (!currentUser) {
-        throw new Error("로그인된 사용자가 없습니다.");
-      }
-
-      const userId = currentUser.uid;
-
-      const providerId = currentUser.providerData[0]?.providerId;
-
-      try {
-        if (providerId === "google.com") {
-          await reauthenticateWithPopup(currentUser, googleProvider);
-        } else if (providerId === "password") {
-          const password = window.prompt(
-            "계정 삭제를 위해 비밀번호를 다시 입력해주세요:"
-          );
-          if (!password) {
-            throw new Error("비밀번호가 필요합니다.");
-          }
-          const credential = EmailAuthProvider.credential(
-            currentUser.email,
-            password
-          );
-          await reauthenticateWithCredential(currentUser, credential);
-        }
-      } catch (reauthError) {
-        if (reauthError.code === "auth/requires-recent-login") {
-          throw new Error(
-            "보안을 위해 다시 로그인해주세요. 잠시 후 다시 시도해주세요."
-          );
-        }
-        if (reauthError.code === "auth/popup-closed-by-user") {
-          throw new Error("재인증이 취소되었습니다.");
-        }
-        throw reauthError;
-      }
-
-      const userDocRef = doc(db, "users", userId);
-      const userDoc = await getDoc(userDocRef);
-      const userData = userDoc.exists() ? userDoc.data() : null;
-
-      if (userData?.groupId) {
-        const groupRef = doc(db, "groups", userData.groupId);
-        const groupDoc = await getDoc(groupRef);
-
-        if (groupDoc.exists()) {
-          const groupData = groupDoc.data();
-
-          if (groupData.leaderId === userId) {
-            const batch = writeBatch(db);
-            const membersRef = collection(
-              db,
-              "groups",
-              userData.groupId,
-              "members"
-            );
-            const membersSnapshot = await getDocs(membersRef);
-
-            membersSnapshot.docs.forEach((memberDoc) => {
-              const memberId = memberDoc.id;
-              if (memberId !== userId) {
-                const memberUserRef = doc(db, "users", memberId);
-                batch.update(memberUserRef, { groupId: null });
-              }
-              batch.delete(memberDoc.ref);
-            });
-
-            const verificationsRef = collection(db, "verifications");
-            const groupVerificationsQuery = query(
-              verificationsRef,
-              where("groupId", "==", userData.groupId)
-            );
-            const verificationsSnapshot = await getDocs(
-              groupVerificationsQuery
-            );
-            verificationsSnapshot.docs.forEach((verificationDoc) => {
-              batch.update(verificationDoc.ref, { groupId: null });
-            });
-
-            batch.delete(groupRef);
-            await batch.commit();
-          } else {
-            try {
-              const memberRef = doc(
-                db,
-                "groups",
-                userData.groupId,
-                "members",
-                userId
-              );
-              const memberDoc = await getDoc(memberRef);
-              if (memberDoc.exists()) {
-                await deleteDoc(memberRef);
-              }
-
-              const updatedGroupDoc = await getDoc(groupRef);
-              if (updatedGroupDoc.exists()) {
-                const updatedGroupData = updatedGroupDoc.data();
-                const newMemberCount = Math.max(
-                  (updatedGroupData.memberCount || 1) - 1,
-                  0
-                );
-                if (newMemberCount >= 0) {
-                  await updateDoc(groupRef, {
-                    memberCount: newMemberCount,
-                  });
-                }
-              }
-            } catch (groupError) {
-              logWarn("그룹 업데이트 오류 (무시됨):", groupError);
-            }
-          }
-        }
-      }
-
-      const verificationsRef = collection(db, "verifications");
-      const userVerificationsQuery = query(
-        verificationsRef,
-        where("userId", "==", userId)
-      );
-      const verificationsSnapshot = await getDocs(userVerificationsQuery);
-      const deleteVerificationPromises = verificationsSnapshot.docs.map((doc) =>
-        deleteDoc(doc.ref)
-      );
-      await Promise.all(deleteVerificationPromises);
-
-      if (userDoc.exists()) {
-        await deleteDoc(userDocRef);
-      }
-
-      // 3. 마지막으로 Authentication에서 사용자 삭제
-      // 재인증 후에는 currentUser가 업데이트되었을 수 있으므로 다시 가져옴
-      const updatedUser = auth.currentUser;
-      if (updatedUser) {
-        await deleteUser(updatedUser);
-      } else {
-        throw new Error("사용자 정보를 찾을 수 없습니다.");
-      }
-
-      setUser(null);
-
-      if (typeof window !== "undefined") {
-        localStorage.clear();
-        window.location.href = "/";
-      }
-
-      return { success: true };
-    } catch (error) {
-      logError("회원탈퇴 오류:", error);
-      throw error;
-    }
+  const logout = () => {
+    clearTokens();
+    setUser(null);
   };
 
   const refreshUser = async () => {
     try {
-      const currentUser = auth.currentUser;
-      if (!currentUser) {
-        setUser(null);
-        return;
-      }
-
-      const userDocRef = doc(db, "users", currentUser.uid);
-      const userDoc = await getDoc(userDocRef);
-
-      if (userDoc.exists()) {
-        const existingData = userDoc.data();
-        setUser({
-          id: currentUser.uid,
-          email: currentUser.email,
-          ...existingData,
-          name: currentUser.displayName || existingData.name || "사용자",
-          username:
-            currentUser.displayName ||
-            existingData.username ||
-            existingData.name ||
-            "사용자",
-          photoURL: currentUser.photoURL || existingData.photoURL,
-          groupId: existingData.groupId || null,
-        });
-      }
+      const data = await api.get("/profile/me");
+      setUser(data);
     } catch (error) {
-      logError("사용자 정보 새로고침 오류:", error);
+      logError("유저 정보 갱신 오류:", error);
     }
   };
 
   const value = {
     user,
     loading,
-    signInWithGoogle,
     signInWithEmail,
     signUpWithEmail,
     logout,
-    deleteAccount,
     refreshUser,
   };
 

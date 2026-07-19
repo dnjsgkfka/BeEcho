@@ -15,17 +15,7 @@ import { getLocalDateString } from "../utils/date";
 import { MAX_HISTORY_ENTRIES } from "../constants/app";
 import { logError } from "../utils/logger";
 import { useAuth } from "./AuthContext";
-import {
-  doc,
-  updateDoc,
-  getDoc,
-  collection,
-  query,
-  where,
-  getDocs,
-  writeBatch,
-} from "firebase/firestore";
-import { db } from "../config/firebase";
+import { updateProfile as updateProfileApi } from "../services/profile";
 
 {
   /* 기본 값 */
@@ -771,86 +761,31 @@ export const AppDataProvider = ({ children }) => {
     return meta;
   }, []);
 
-  const updateProfile = useCallback(
-    async (updates) => {
-      if (!authUser?.id) {
-        return;
-      }
+const updateProfile = useCallback(
+  async (updates) => {
+    if (!authUser?.id) return;
 
-      try {
-        const userRef = doc(db, "users", authUser.id);
-        const updateData = {};
+    try {
+      await updateProfileApi({
+        name: updates.name,
+        username: updates.name,
+        photo_url: updates.photoURL,
+      });
 
-        if (updates.name) {
-          updateData.name = updates.name;
-          updateData.username = updates.name;
-        }
-
-        if (updates.photoURL !== undefined) {
-          updateData.photoURL = updates.photoURL;
-        }
-
-        if (Object.keys(updateData).length > 0) {
-          await updateDoc(userRef, updateData);
-
-          if (authUser.groupId) {
-            const memberRef = doc(
-              db,
-              "groups",
-              authUser.groupId,
-              "members",
-              authUser.id
-            );
-            const memberDoc = await getDoc(memberRef);
-            if (memberDoc.exists()) {
-              const memberUpdate = {};
-              if (updates.name) {
-                memberUpdate.name = updates.name;
-              }
-              if (updates.photoURL !== undefined) {
-                memberUpdate.photoURL = updates.photoURL;
-              }
-              if (Object.keys(memberUpdate).length > 0) {
-                await updateDoc(memberRef, memberUpdate);
-              }
-            }
-          }
-
-          if (updates.name) {
-            const batch = writeBatch(db);
-            const verificationsRef = collection(db, "verifications");
-            const userVerificationsQuery = query(
-              verificationsRef,
-              where("userId", "==", authUser.id)
-            );
-            const verificationsSnapshot = await getDocs(userVerificationsQuery);
-
-            verificationsSnapshot.docs.forEach((verificationDoc) => {
-              batch.update(verificationDoc.ref, {
-                userName: updates.name,
-              });
-            });
-
-            if (verificationsSnapshot.docs.length > 0) {
-              await batch.commit();
-            }
-          }
-        }
-
-        setState((prev) => ({
-          ...prev,
-          user: {
-            ...prev.user,
-            ...updates,
-          },
-        }));
-      } catch (error) {
-        logError("프로필 업데이트 오류:", error);
-        throw error;
-      }
-    },
-    [authUser]
-  );
+      setState((prev) => ({
+        ...prev,
+        user: {
+          ...prev.user,
+          ...updates,
+        },
+      }));
+    } catch (error) {
+      logError("프로필 업데이트 오류:", error);
+      throw error;
+    }
+  },
+  [authUser]
+);
 
   {
     /* 뷰 모델 생성 */

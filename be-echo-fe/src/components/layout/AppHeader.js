@@ -4,7 +4,7 @@ import { SettingsIcon } from "../icons";
 import LogoIcon from "../icons/LogoIcon.svg?react";
 import { useAuth } from "../../contexts/AuthContext";
 import { useToast } from "../../contexts/ToastContext";
-import { uploadProfileImage, deleteProfileImage } from "../../services/profile";
+import { uploadProfileImage } from "../../services/profile";
 import { logError } from "../../utils/logger";
 
 const AppHeader = ({
@@ -75,7 +75,7 @@ const AppHeader = ({
       reader.onload = async (e) => {
         try {
           const imageDataUrl = e.target.result;
-          const downloadURL = await uploadProfileImage(imageDataUrl, user?.id);
+          const downloadURL = await uploadProfileImage(imageDataUrl);
           await onUpdatePhoto?.({ photoURL: downloadURL });
           toast.success("프로필 사진이 변경되었습니다.");
         } catch (error) {
@@ -113,7 +113,6 @@ const AppHeader = ({
 
     try {
       setIsDeleting(true);
-      await deleteProfileImage(user?.id);
       await onUpdatePhoto?.({ photoURL: null });
       toast.success("프로필 사진이 삭제되었습니다.");
     } catch (error) {
