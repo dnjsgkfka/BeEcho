@@ -7,5 +7,5 @@ fastapi-cors
 sqlalchemy
 alembic
 python-jose[cryptography]
-passlib[bcrypt]
+bcrypt
 email-validator
