@@ -9,11 +9,17 @@ router = APIRouter(prefix="/verify", tags=["verify"])
 
 UPLOAD_DIR = "uploads"
 
-class VerifyRequest(BaseModel):
-    filename: str
 
-@router.post("")
+class VerifyRequest(BaseModel):
+    filename: str  # /upload에서 반환받은 파일명
+
+
+@router.post("", summary="텀블러 인증")
 async def verify_image(req: VerifyRequest):
+    """
+    저장된 이미지를 YOLO 모델로 분석해 텀블러 인증 결과를 반환합니다.
+    /upload로 저장된 파일명을 받아 처리합니다.
+    """
     filepath = os.path.join(UPLOAD_DIR, req.filename)
 
     if not os.path.exists(filepath):

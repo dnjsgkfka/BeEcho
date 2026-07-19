@@ -12,6 +12,14 @@ class User(Base):
     username = Column(String, unique=True, nullable=False)
     password_hash = Column(String, nullable=False)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    
+    name = Column(String)
+    photo_url = Column(String)
+    lp = Column(Integer, default=0)
+    streak_days = Column(Integer, default=0)
+    best_streak = Column(Integer, default=0)
+    total_success_count = Column(Integer, default=0)
+    last_success_date = Column(DateTime, nullable=True)
 
     posts = relationship("Post", back_populates="author")
     group_memberships = relationship("GroupMember", back_populates="user")
@@ -24,6 +32,8 @@ class Group(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, nullable=False)
     description = Column(String)
+    code = Column(String, unique=True, nullable=False)
+    announcement = Column(String, nullable=True)
     created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
@@ -69,6 +79,9 @@ class Post(Base):
     image_url = Column(String)
     is_verified = Column(Boolean, default=False)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+    date = Column(String)          # "2026-07-21" 형식
+    confidence = Column(String, nullable=True)
 
     author = relationship("User", back_populates="posts")
     group = relationship("Group", back_populates="posts")
