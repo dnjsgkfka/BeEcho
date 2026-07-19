@@ -66,6 +66,28 @@ def get_recent_verifications(limit: int = 6, db: Session = Depends(get_db), curr
     return posts
 
 
+@router.get("/group/{group_id}/today", summary="그룹의 오늘 인증 목록")
+def get_group_today_verifications(group_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """특정 그룹의 오늘 인증 성공 목록을 반환합니다. 작성자 이름과 이미지 URL 포함."""
+    today = date.today().strftime("%Y-%m-%d")
+    posts = db.query(Post).filter(
+        Post.group_id == group_id,
+        Post.is_verified == True,
+        Post.date == today
+    ).all()
+    return [
+        {
+            "id": post.id,
+            "user_id": post.user_id,
+            "user_name": post.author.username if post.author else "사용자",
+            "image_url": post.image_url,
+            "created_at": post.created_at,
+            "date": post.date,
+        }
+        for post in posts
+    ]
+
+
 @router.get("/dates", summary="인증 날짜 목록")
 def get_verified_dates(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """인증 성공한 날짜 목록을 반환합니다."""

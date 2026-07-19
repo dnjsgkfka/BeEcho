@@ -1,11 +1,35 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from database import get_db
-from models.models import User
+from models.models import User, GroupMember
 from schemas.profile import UpdateProfileRequest
 from routers.auth import get_current_user
 
 router = APIRouter(prefix="/profile", tags=["profile"])
+
+
+@router.get("/me", summary="내 프로필 조회")
+def get_my_profile(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """로그인한 유저 본인의 프로필을 반환합니다. 그룹 정보(groupId, isGroupLeader)도 포함합니다."""
+    membership = db.query(GroupMember).filter(GroupMember.user_id == current_user.id).first()
+    group_id = membership.group_id if membership else None
+    is_group_leader = membership.role == "admin" if membership else False
+
+    return {
+        "id": current_user.id,
+        "email": current_user.email,
+        "username": current_user.username,
+        "name": current_user.name,
+        "photo_url": current_user.photo_url,
+        "lp": current_user.lp,
+        "streak_days": current_user.streak_days,
+        "best_streak": current_user.best_streak,
+        "total_success_count": current_user.total_success_count,
+        "last_success_date": current_user.last_success_date,
+        "created_at": current_user.created_at,
+        "groupId": group_id,
+        "isGroupLeader": is_group_leader,
+    }
 
 
 @router.get("/{user_id}", summary="프로필 조회")

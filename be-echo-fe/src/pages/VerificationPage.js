@@ -18,8 +18,6 @@ import {
   checkTodayVerification,
   getRecentVerifications,
 } from "../services/verifications";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "../config/firebase";
 
 const readFileAsDataUrl = (file) =>
   new Promise((resolve, reject) => {
@@ -179,7 +177,7 @@ const VerificationPage = () => {
             throw new Error("이미지 데이터가 없습니다.");
           }
 
-          const alreadyVerified = await checkTodayVerification(authUser.id);
+          const alreadyVerified = await checkTodayVerification();
           if (alreadyVerified) {
             setOverrideMessage(
               "오늘 인증은 이미 완료되었어요. 내일 다시 시도해주세요."
@@ -191,27 +189,10 @@ const VerificationPage = () => {
             return;
           }
 
-          const userDocRef = doc(db, "users", authUser.id);
-          const userDoc = await getDoc(userDocRef);
-          const latestGroupId = userDoc.exists()
-            ? userDoc.data().groupId || null
-            : authUser.groupId || null;
-
-          log("인증 저장 시 groupId:", {
-            authUserGroupId: authUser.groupId,
-            latestGroupId,
-            userId: authUser.id,
-          });
-
-          const imageUrl = await uploadVerificationImage(
-            imageToSave,
-            authUser.id
-          );
+          const imageUrl = await uploadVerificationImage(imageToSave);
 
           await saveVerification({
-            userId: authUser.id,
-            userName: authUser.name || authUser.username || "사용자",
-            groupId: latestGroupId,
+            groupId: authUser.groupId || null,
             imageUrl,
             success: true,
             confidence: result.confidence || null,
@@ -220,7 +201,7 @@ const VerificationPage = () => {
           await refreshUser();
           setSuccessImageDataUrl(imageToSave);
 
-          const verifications = await getRecentVerifications(authUser.id, 6);
+          const verifications = await getRecentVerifications(6);
           setRecentVerifications(verifications);
 
           window.dispatchEvent(new CustomEvent("verificationSaved"));

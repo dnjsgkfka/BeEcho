@@ -6,8 +6,6 @@ import { Skeleton, SkeletonCard } from "../components/ui";
 import {
   getPersonalRankings,
   getGroupRankings,
-  getUserPersonalRank,
-  getGroupRank,
   getTotalPersonalCount,
   getTotalGroupCount,
 } from "../services/rankings";
@@ -38,8 +36,8 @@ const RankingPage = () => {
           setPersonalRankings(rankings);
           setTotalPersonalCount(totalCount);
           if (user?.id) {
-            const myRank = await getUserPersonalRank(user.id);
-            setMyPersonalRank(myRank);
+          const myRank = rankings.find((r) => r.id === user.id) || null;
+          setMyPersonalRank(myRank);
           }
         } else {
           const [rankings, totalCount] = await Promise.all([
@@ -49,8 +47,8 @@ const RankingPage = () => {
           setGroupRankings(rankings);
           setTotalGroupCount(totalCount);
           if (user?.groupId) {
-            const groupRank = await getGroupRank(user.groupId);
-            setMyGroupRank(groupRank);
+          const myGroupRank = rankings.find((r) => r.id === user.groupId) || null;
+          setMyGroupRank(myGroupRank);
           }
         }
       } catch (error) {
