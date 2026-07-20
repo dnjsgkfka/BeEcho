@@ -126,40 +126,40 @@ const AppHeader = ({
   };
 
   return (
-    <header className="app-header">
-      <div className="header-top">
-        <div className="brand">
-          <div className="app-logo">
+    <header className="flex flex-col gap-3.5 px-[1.625rem] pt-6 pb-[1.125rem]">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-center justify-center shrink-0">
             <LogoIcon width={28} height={28} />
           </div>
-          <div className="brand-copy">
-            <span className="brand-name">
-              Be<span className="brand-name-accent">Echo</span>.
+          <div className="flex items-center">
+            <span className="text-[18px] font-bold text-[var(--text)]">
+              Be<span className="text-[#05c46b]">Echo</span>.
             </span>
           </div>
         </div>
-        <div className="header-actions">
-          <div className="header-user">
+        <div className="flex gap-3 items-center">
+          <div className="flex items-center gap-2.5">
             <div
-              className="header-user-avatar"
+              className="w-10 h-10 rounded-full bg-[#05c46b] flex items-center justify-center text-white font-bold text-base shrink-0 overflow-hidden relative transition-opacity duration-200 hover:opacity-80"
               onClick={handleImageSelect}
               style={{ cursor: isUploading ? "wait" : "pointer" }}
               title="프로필 사진 변경"
             >
               {photoURL && !isUploading ? (
-                <img src={photoURL} alt={userName || "user"} />
+                <img src={photoURL} alt={userName || "user"} className="w-full h-full object-cover" />
               ) : (
                 <span>{userName?.[0] || "U"}</span>
               )}
               {isUploading && (
-                <div className="header-user-avatar-loading">
-                  <div className="loading-spinner"></div>
+                <div className="absolute inset-0 bg-black/60 flex items-center justify-center rounded-full">
+                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                 </div>
               )}
             </div>
-            <div className="header-user-info">
-              <span className="header-user-name">{userName || "user"}</span>
-              <span className="header-user-meta">
+            <div className="flex flex-col items-end gap-0.5">
+              <span className="text-[13px] font-semibold text-[var(--text)]">{userName || "user"}</span>
+              <span className="text-[12px] text-[var(--muted)]">
                 {lp ?? 0} LP · {streak ?? 0}일
               </span>
             </div>
@@ -179,37 +179,38 @@ const AppHeader = ({
 
       {/* 설정 */}
       {isSettingsOpen && (
-        <div className="header-settings">
-          <form className="header-settings-form" onSubmit={handleSubmit}>
-            <label htmlFor="profile-name">닉네임 수정</label>
+        <div className="rounded-2xl bg-[#ffffffcc] backdrop-blur-[10px] border border-[rgba(9,19,31,0.08)] p-4">
+          <form className="flex flex-col gap-3" onSubmit={handleSubmit}>
+            <label className="text-xs text-[var(--muted)]" htmlFor="profile-name">닉네임 수정</label>
             <input
               id="profile-name"
               type="text"
               value={nameInput}
               onChange={(event) => setNameInput(event.target.value)}
               placeholder="닉네임을 입력하세요"
+              className="h-10 rounded-xl border border-[rgba(9,19,31,0.15)] px-3 text-sm"
             />
             {photoURL && (
               <button
                 type="button"
-                className="delete-photo-button"
+                className="w-full mt-2 border-none rounded-xl px-4 py-2.5 font-semibold cursor-pointer bg-[rgba(255,99,71,0.1)] text-[#ff5c5c] text-sm transition-all duration-200 hover:bg-[rgba(255,99,71,0.15)] disabled:opacity-60 disabled:cursor-not-allowed"
                 onClick={handleDeletePhoto}
                 disabled={isDeleting}
               >
                 {isDeleting ? "삭제 중..." : "프로필 사진 삭제"}
               </button>
             )}
-            <div className="header-settings-actions">
-              <button type="button" onClick={() => setSettingsOpen(false)}>
+            <div className="flex justify-end gap-2">
+              <button type="button" className="border-none rounded-xl px-4 py-2.5 font-semibold cursor-pointer bg-[rgba(9,19,31,0.06)] text-[var(--text)] min-h-[44px]" onClick={() => setSettingsOpen(false)}>
                 취소
               </button>
-              <button type="submit" className="primary">
+              <button type="submit" className="border-none rounded-xl px-4 py-2.5 font-semibold cursor-pointer bg-[#05c46b] text-white min-h-[44px]">
                 저장
               </button>
             </div>
             <button
               type="button"
-              className="danger"
+              className="border-none rounded-xl px-4 py-2.5 font-semibold cursor-pointer bg-[rgba(255,99,71,0.12)] text-[#ff5c5c] min-h-[44px]"
               onClick={async () => {
                 if (window.confirm("로그아웃 하시겠습니까?")) {
                   try {
@@ -226,7 +227,7 @@ const AppHeader = ({
             </button>
             <button
               type="button"
-              className="danger"
+              className="border-none rounded-xl px-4 py-2.5 font-semibold cursor-pointer bg-[rgba(255,99,71,0.12)] text-[#ff5c5c] min-h-[44px]"
               onClick={async () => {
                 if (
                   window.confirm(

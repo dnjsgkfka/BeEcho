@@ -1,5 +1,4 @@
 import React from "react";
-import "../../styles/layout.css";
 import AppHeader from "./AppHeader";
 import BottomNavigation from "./BottomNavigation";
 import HomePage from "../../pages/HomePage";
@@ -31,7 +30,7 @@ const MainLayout = () => {
         onUpdateName={actions.updateProfile}
         onUpdatePhoto={actions.updateProfile}
       />
-      <main className="screen">
+      <main className="flex-1 overflow-y-auto min-h-0 relative px-6 pb-[calc(6.875rem+env(safe-area-inset-bottom))] md:px-7">
         <ActiveComponent />
       </main>
       <BottomNavigation activeTab={activeTab} onChangeTab={changeTab} />
