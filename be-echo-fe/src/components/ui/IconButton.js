@@ -7,4 +7,3 @@ const IconButton = ({ children, label, ...props }) => (
 );
 
 export default IconButton;
-
