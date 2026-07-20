@@ -1,5 +1,4 @@
 import React, { useMemo } from "react";
-import "../../styles/character.css";
 import {
   deriveGradeCode,
   getGradeProgress,
@@ -57,28 +56,30 @@ const Character = ({ lp = 0, streakDays = 0 }) => {
 
   const currentInfo = stageInfo[characterStage];
 
+  const stageSize = { bronze: "70px", silver: "80px", gold: "90px", platinum: "100px", diamond: "110px", master: "120px" };
+
   return (
-    <div className="character-container">
-      <div className="character-display">
-        <div className={`character-emoji stage-${characterStage}`}>
+    <div className="flex flex-col items-center bg-transparent relative">
+      <div className="relative flex items-center justify-center my-2 mb-5">
+        <div
+          className="leading-none transition-transform duration-300 animate-[float_3s_ease-in-out_infinite]"
+          style={{ fontSize: stageSize[characterStage] }}
+        >
           {currentInfo.emoji}
         </div>
       </div>
-      <div className="character-info">
-        <h3 className="character-name">{currentInfo.name}</h3>
-        <p className="character-description">{currentInfo.description}</p>
+      <div className="text-center flex-1 min-w-0 w-full">
+        <h3 className="m-0 mb-2 text-[22px] font-bold text-[var(--text)] tracking-[-0.3px]">{currentInfo.name}</h3>
+        <p className="m-0 mb-5 text-sm text-[var(--muted)] leading-[1.5]">{currentInfo.description}</p>
         {nextStageLP && (
-          <div className="character-progress">
-            <div className="character-progress-label">
+          <div className="w-full">
+            <div className="text-[13px] text-[var(--muted)] mb-2.5 text-center font-medium">
               다음 단계까지 {nextStageLP - lp} LP
             </div>
-            <div className="character-progress-bar">
+            <div className="w-full h-2 bg-[rgba(9,19,31,0.08)] rounded-[10px] overflow-hidden">
               <div
-                className="character-progress-fill"
-                style={{
-                  width: `${growthProgress}%`,
-                  backgroundColor: currentInfo.color,
-                }}
+                className="h-full rounded-[10px] transition-[width] duration-500 ease-out"
+                style={{ width: `${growthProgress}%`, backgroundColor: currentInfo.color }}
               />
             </div>
           </div>

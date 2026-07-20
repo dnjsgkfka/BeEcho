@@ -1,5 +1,4 @@
 import React from "react";
-import "../../styles/skeleton.css";
 
 const Skeleton = ({ width, height, borderRadius = "8px", className = "" }) => {
   return (
@@ -15,9 +14,9 @@ const Skeleton = ({ width, height, borderRadius = "8px", className = "" }) => {
 };
 
 export const SkeletonCard = () => (
-  <div className="skeleton-card">
+  <div className="flex gap-4 p-4 bg-white rounded-xl border border-[rgba(9,19,31,0.08)]">
     <Skeleton width="60px" height="60px" borderRadius="12px" />
-    <div className="skeleton-content">
+    <div className="flex-1 flex flex-col gap-2 justify-center">
       <Skeleton width="60%" height="16px" />
       <Skeleton width="40%" height="14px" />
     </div>
@@ -25,7 +24,7 @@ export const SkeletonCard = () => (
 );
 
 export const SkeletonPill = () => (
-  <div className="skeleton-pill">
+  <div className="w-full">
     <Skeleton width="100%" height="40px" borderRadius="12px" />
   </div>
 );
