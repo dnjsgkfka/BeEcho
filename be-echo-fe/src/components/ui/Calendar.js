@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from "react";
-import "../../styles/calendar.css";
 import { getLocalDateString } from "../../utils/date";
 
 const Calendar = ({ verifiedDates = [] }) => {
@@ -80,74 +79,66 @@ const Calendar = ({ verifiedDates = [] }) => {
   const isCurrentMonth =
     currentYear === today.getFullYear() && currentMonth === today.getMonth();
 
+  const navBtnBase = "cal-nav-btn bg-[rgba(9,19,31,0.06)] border-none rounded-lg w-7 h-7 text-[var(--text)] cursor-pointer transition-all duration-200 shrink-0 p-0 hover:bg-[rgba(9,19,31,0.12)] hover:text-[#0b6bff] disabled:opacity-25 disabled:cursor-not-allowed max-[420px]:w-[26px] max-[420px]:h-[26px]";
+
   return (
-    <div className="calendar-container">
-      <div className="calendar-header">
-        <div className="calendar-navigation">
-          <button
-            type="button"
-            className="calendar-nav-button calendar-nav-button-prev"
-            onClick={goToPreviousMonth}
-            aria-label="이전 달"
-          />
-          <h3>
+    <div className="[background:linear-gradient(135deg,#ffffff_0%,#f8fffc_100%)] rounded-[20px] p-6 border-2 border-[rgba(5,196,107,0.1)] transition-all duration-200 max-[420px]:p-5 max-[420px]:rounded-[18px]">
+      <div className="mb-5 pb-4 border-b border-[rgba(9,19,31,0.08)] flex flex-col gap-3 max-[420px]:mb-[18px] max-[420px]:pb-3.5">
+        <div className="flex items-center justify-between gap-4">
+          <button type="button" className={`${navBtnBase} cal-nav-btn-prev`} onClick={goToPreviousMonth} aria-label="이전 달" />
+          <h3 className="m-0 text-lg font-bold text-[var(--text)] tracking-[-0.3px] flex-1 text-center max-[420px]:text-[17px]">
             {currentYear}년 {monthNames[currentMonth]}
           </h3>
-          <button
-            type="button"
-            className="calendar-nav-button calendar-nav-button-next"
-            onClick={goToNextMonth}
-            aria-label="다음 달"
-            disabled={isCurrentMonth}
-          />
+          <button type="button" className={`${navBtnBase} cal-nav-btn-next`} onClick={goToNextMonth} aria-label="다음 달" disabled={isCurrentMonth} />
         </div>
         {!isCurrentMonth && (
           <button
             type="button"
-            className="calendar-today-button"
+            className="[background:linear-gradient(135deg,rgba(11,107,255,0.1),rgba(9,86,204,0.08))] border border-[rgba(11,107,255,0.2)] rounded-[10px] px-4 py-1.5 text-[13px] font-semibold text-[#0b6bff] cursor-pointer transition-all duration-200 self-center min-h-[44px] hover:[background:linear-gradient(135deg,rgba(11,107,255,0.15),rgba(9,86,204,0.12))] hover:-translate-y-px"
             onClick={goToToday}
           >
             오늘로
           </button>
         )}
       </div>
-      <div className="calendar-grid">
+      <div className="grid grid-cols-7 gap-2.5 mb-5 max-[420px]:gap-2 max-[420px]:mb-[18px]">
         {/* 요일 헤더 */}
         {weekDays.map((day) => (
-          <div key={day} className="calendar-weekday">
-            {day}
-          </div>
+          <div key={day} className="text-center text-xs font-semibold text-[var(--muted)] py-2.5 uppercase tracking-[0.5px]">{day}</div>
         ))}
         {/* 빈 칸 */}
         {emptyDays.map((_, index) => (
-          <div key={`empty-${index}`} className="calendar-day empty" />
+          <div key={`empty-${index}`} className="aspect-square bg-transparent" />
         ))}
         {/* 날짜 */}
         {days.map((day) => {
           const verified = isVerified(day);
-          const todayClass = isToday(day) ? "today" : "";
+          const todayDay = isToday(day);
+          const dayClass = `aspect-square flex flex-col items-center justify-center relative cursor-pointer transition-all duration-200 rounded-[14px] max-[420px]:rounded-xl ${
+            verified && todayDay
+              ? "[background:linear-gradient(135deg,rgba(5,196,107,0.3),rgba(3,163,88,0.25))] border-2 border-[rgba(5,196,107,0.5)] hover:scale-[1.08] hover:[box-shadow:0_4px_12px_rgba(5,196,107,0.4)]"
+              : verified
+              ? "[background:linear-gradient(135deg,rgba(5,196,107,0.2),rgba(3,163,88,0.15))] border-2 border-[rgba(5,196,107,0.3)] hover:[background:linear-gradient(135deg,rgba(5,196,107,0.25),rgba(3,163,88,0.2))] hover:scale-[1.08]"
+              : todayDay
+              ? "[background:linear-gradient(135deg,rgba(11,107,255,0.2),rgba(9,86,204,0.15))] border-2 border-[rgba(11,107,255,0.4)] font-bold hover:scale-[1.08]"
+              : "bg-[rgba(9,19,31,0.04)] hover:scale-105 hover:bg-[rgba(9,19,31,0.06)]"
+          }`;
+          const numClass = `text-sm font-semibold transition-colors duration-200 max-[420px]:text-[13px] ${verified ? "text-[#028858] font-bold" : todayDay ? "text-[#0b6bff]" : "text-[var(--text)]"}`;
           return (
-            <div
-              key={day}
-              className={`calendar-day ${
-                verified ? "verified" : ""
-              } ${todayClass}`}
-            >
-              <span className="calendar-day-number">{day}</span>
-              {verified && (
-                <span className="calendar-day-badge" aria-label="인증 완료" />
-              )}
+            <div key={day} className={dayClass}>
+              <span className={numClass}>{day}</span>
+              {verified && <span className="absolute bottom-1 right-1 w-3 h-3 rounded-full [background:linear-gradient(135deg,#05c46b,#04b85a)] [box-shadow:0_1px_4px_rgba(5,196,107,0.4)] max-[420px]:w-2.5 max-[420px]:h-2.5 max-[420px]:bottom-0.5 max-[420px]:right-0.5" aria-label="인증 완료" />}
             </div>
           );
         })}
       </div>
-      <div className="calendar-legend">
-        <div className="legend-item">
-          <div className="legend-dot verified" />
+      <div className="flex gap-6 justify-center pt-4 border-t border-[rgba(9,19,31,0.08)] flex-wrap max-[420px]:gap-4 max-[420px]:pt-3.5">
+        <div className="flex items-center gap-2 text-xs text-[var(--muted)] font-medium">
+          <div className="w-3 h-3 rounded-full shrink-0 [background:linear-gradient(135deg,#05c46b,#04b85a)] [box-shadow:0_2px_4px_rgba(5,196,107,0.3)]" />
           <span>인증 완료</span>
         </div>
-        <div className="legend-item">
-          <div className="legend-dot today" />
+        <div className="flex items-center gap-2 text-xs text-[var(--muted)] font-medium">
+          <div className="w-3 h-3 rounded-full shrink-0 [background:linear-gradient(135deg,#0b6bff,#0a5ce6)] [box-shadow:0_2px_4px_rgba(11,107,255,0.3)]" />
           <span>오늘</span>
         </div>
       </div>
