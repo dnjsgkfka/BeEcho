@@ -1,10 +1,15 @@
 import React, { useState } from "react";
-import "../../styles/group-modal.css";
 import { useAuth } from "../../contexts/AuthContext";
 import { useToast } from "../../contexts/ToastContext";
 import { createGroup, leaveGroup, getGroup } from "../../services/groups";
 import { logError } from "../../utils/logger";
 import { getFirebaseErrorMessage } from "../../utils/errors";
+
+const modalOverlay = "fixed inset-0 bg-[rgba(0,0,0,0.7)] backdrop-blur-[4px] flex items-center justify-center z-[1000] p-5 max-[640px]:p-[10px] animate-[fadeIn_0.2s_ease]";
+const modalContent = "bg-white rounded-3xl max-[640px]:rounded-[20px] w-full max-w-[420px] max-[640px]:max-w-full [box-shadow:0_20px_60px_rgba(0,0,0,0.3)] animate-[slideUp_0.3s_ease] flex flex-col max-h-[calc(100vh-40px)] overflow-hidden";
+const modalHeader = "flex items-center justify-between p-6 max-[640px]:p-5 border-b border-[rgba(9,19,31,0.1)] shrink-0";
+const modalClose = "bg-transparent border-none text-2xl text-[var(--muted)] cursor-pointer p-0 w-8 h-8 flex items-center justify-center rounded-lg transition-colors duration-200 hover:bg-[rgba(9,19,31,0.05)]";
+const btnBase = "flex-1 py-3.5 px-6 border-none rounded-xl text-base font-semibold cursor-pointer transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed";
 
 const CreateGroupModal = ({ isOpen, onClose, onSuccess }) => {
   const { user } = useAuth();
@@ -104,40 +109,40 @@ const CreateGroupModal = ({ isOpen, onClose, onSuccess }) => {
     };
 
     return (
-      <div className="group-modal-overlay" onClick={handleClose}>
+      <div className={modalOverlay} onClick={handleClose}>
         <div
-          className="group-modal-content"
+          className={modalContent}
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="group-modal-header">
-            <h3>그룹이 생성되었습니다.</h3>
-            <button className="group-modal-close" onClick={handleClose}>
+          <div className={modalHeader}>
+            <h3 className="m-0 text-xl font-bold text-[var(--text)]">그룹이 생성되었습니다.</h3>
+            <button className={modalClose} onClick={handleClose}>
               ✕
             </button>
           </div>
 
-          <div className="group-modal-success-content">
-            <div className="group-code-display">
-              <p className="group-code-label">그룹 코드</p>
-              <div className="group-code-box">
-                <span className="group-code-text">{createdGroupCode}</span>
+          <div className="p-6 max-[640px]:p-5 flex flex-col gap-6">
+            <div className="flex flex-col gap-3 text-center">
+              <p className="m-0 text-sm font-semibold text-[var(--muted)]">그룹 코드</p>
+              <div className="flex items-center gap-3 p-4 [background:linear-gradient(135deg,#f5fff9,#ecfff5)] border-2 border-[rgba(5,196,107,0.2)] rounded-2xl justify-between">
+                <span className="text-[28px] max-[640px]:text-2xl font-bold text-[#05c46b] tracking-[3px] max-[640px]:tracking-[2px] flex-1 text-center">{createdGroupCode}</span>
                 <button
                   type="button"
-                  className="group-code-copy-btn"
+                  className="py-2 px-4 bg-[#05c46b] text-white border-none rounded-lg text-sm font-semibold cursor-pointer transition-all duration-200 whitespace-nowrap hover:bg-[#04a85a]"
                   onClick={handleCopyCode}
                 >
                   복사
                 </button>
               </div>
-              <p className="group-code-hint">
+              <p className="m-0 text-xs text-[var(--muted)] leading-snug">
                 이 코드를 공유하여 멤버를 초대하세요
               </p>
             </div>
 
-            <div className="group-modal-actions">
+            <div className="flex gap-3 mt-2">
               <button
                 type="button"
-                className="group-modal-button group-modal-button-primary"
+                className={`${btnBase} bg-[#05c46b] text-white hover:bg-[#04a85a]`}
                 onClick={handleClose}
               >
                 확인
@@ -150,18 +155,18 @@ const CreateGroupModal = ({ isOpen, onClose, onSuccess }) => {
   }
 
   return (
-    <div className="group-modal-overlay" onClick={onClose}>
-      <div className="group-modal-content" onClick={(e) => e.stopPropagation()}>
-        <div className="group-modal-header">
-          <h3>그룹 만들기</h3>
-          <button className="group-modal-close" onClick={onClose}>
+    <div className={modalOverlay} onClick={onClose}>
+      <div className={modalContent} onClick={(e) => e.stopPropagation()}>
+        <div className={modalHeader}>
+          <h3 className="m-0 text-xl font-bold text-[var(--text)]">그룹 만들기</h3>
+          <button className={modalClose} onClick={onClose}>
             ✕
           </button>
         </div>
 
-        <form className="group-modal-form" onSubmit={handleSubmit}>
-          <div className="group-modal-field">
-            <label htmlFor="group-name">그룹 이름</label>
+        <form className="p-6 max-[640px]:p-5 flex flex-col gap-5" onSubmit={handleSubmit}>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="group-name" className="text-sm font-semibold text-[var(--text)]">그룹 이름</label>
             <input
               id="group-name"
               type="text"
@@ -170,17 +175,18 @@ const CreateGroupModal = ({ isOpen, onClose, onSuccess }) => {
               placeholder="그룹 이름을 입력하세요"
               maxLength={20}
               required
+              className="py-3.5 px-4 border-2 border-[rgba(9,19,31,0.1)] rounded-xl text-base transition-all duration-200 bg-white focus:outline-none focus:border-[#05c46b] focus:[box-shadow:0_0_0_3px_rgba(5,196,107,0.1)]"
             />
-            <p className="group-modal-hint">
+            <p className="m-0 text-xs text-[var(--muted)] leading-snug">
               멤버들이 볼 그룹 이름을 정해주세요
             </p>
-            {error && <p className="group-modal-error">{error}</p>}
+            {error && <p className="m-0 text-xs text-[#ef4444] leading-snug">{error}</p>}
           </div>
 
-          <div className="group-modal-actions">
+          <div className="flex gap-3 mt-2">
             <button
               type="button"
-              className="group-modal-button group-modal-button-cancel"
+              className={`${btnBase} bg-[rgba(9,19,31,0.05)] text-[var(--text)] hover:bg-[rgba(9,19,31,0.1)]`}
               onClick={onClose}
               disabled={isCreating}
             >
@@ -188,7 +194,7 @@ const CreateGroupModal = ({ isOpen, onClose, onSuccess }) => {
             </button>
             <button
               type="submit"
-              className="group-modal-button group-modal-button-primary"
+              className={`${btnBase} bg-[#05c46b] text-white hover:bg-[#04a85a]`}
               disabled={isCreating || !groupName.trim()}
             >
               {isCreating ? "생성 중..." : "그룹 만들기"}

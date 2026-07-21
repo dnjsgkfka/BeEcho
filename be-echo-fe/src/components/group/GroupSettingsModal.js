@@ -1,9 +1,13 @@
 import React, { useState } from "react";
-import "../../styles/group-modal.css";
 import { useAuth } from "../../contexts/AuthContext";
 import { useToast } from "../../contexts/ToastContext";
 import { logError } from "../../utils/logger";
 import { getFirebaseErrorMessage } from "../../utils/errors";
+
+const modalOverlay = "fixed inset-0 bg-[rgba(0,0,0,0.7)] backdrop-blur-[4px] flex items-center justify-center z-[1000] p-5 max-[640px]:p-[10px] animate-[fadeIn_0.2s_ease]";
+const modalContent = "bg-white rounded-3xl max-[640px]:rounded-[20px] w-full max-w-[420px] max-[640px]:max-w-full [box-shadow:0_20px_60px_rgba(0,0,0,0.3)] animate-[slideUp_0.3s_ease] flex flex-col max-h-[calc(100vh-40px)] overflow-hidden";
+const modalHeader = "flex items-center justify-between p-6 max-[640px]:p-5 border-b border-[rgba(9,19,31,0.1)] shrink-0";
+const modalClose = "bg-transparent border-none text-2xl text-[var(--muted)] cursor-pointer p-0 w-8 h-8 flex items-center justify-center rounded-lg transition-colors duration-200 hover:bg-[rgba(9,19,31,0.05)]";
 
 const GroupSettingsModal = ({
   isOpen,
@@ -102,22 +106,22 @@ const GroupSettingsModal = ({
   if (!isOpen) return null;
 
   return (
-    <div className="group-modal-overlay" onClick={onClose}>
-      <div className="group-modal-content" onClick={(e) => e.stopPropagation()}>
-        <div className="group-modal-header">
-          <h3>그룹 설정</h3>
-          <button className="group-modal-close" onClick={onClose}>
+    <div className={modalOverlay} onClick={onClose}>
+      <div className={modalContent} onClick={(e) => e.stopPropagation()}>
+        <div className={modalHeader}>
+          <h3 className="m-0 text-xl font-bold text-[var(--text)]">그룹 설정</h3>
+          <button className={modalClose} onClick={onClose}>
             ✕
           </button>
         </div>
 
-        <div className="group-settings-content">
+        <div className="p-5 overflow-y-auto">
           {/* 그룹 이름 변경 (그룹장만) */}
           {isLeader && (
-            <div className="group-settings-section">
-              <h4>그룹 이름</h4>
+            <div className="mb-6">
+              <h4 className="m-0 mb-3 text-base font-bold text-[var(--text)]">그룹 이름</h4>
               {isEditingName ? (
-                <div className="group-settings-name-edit">
+                <div className="flex flex-col gap-2">
                   <input
                     type="text"
                     value={newGroupName}
@@ -125,8 +129,9 @@ const GroupSettingsModal = ({
                     placeholder="그룹 이름을 입력하세요"
                     maxLength={20}
                     autoFocus
+                    className="py-3 px-3 border border-[var(--border)] rounded-lg text-sm bg-[var(--bg)] text-[var(--text)]"
                   />
-                  <div className="group-settings-name-actions">
+                  <div className="flex gap-2 justify-end">
                     <button
                       type="button"
                       onClick={() => {
@@ -134,6 +139,7 @@ const GroupSettingsModal = ({
                         setIsEditingName(false);
                       }}
                       disabled={isUpdating}
+                      className="py-2 px-4 border-none rounded-md text-sm cursor-pointer bg-[var(--bg-secondary)] text-[var(--text)]"
                     >
                       취소
                     </button>
@@ -141,19 +147,19 @@ const GroupSettingsModal = ({
                       type="button"
                       onClick={handleUpdateName}
                       disabled={isUpdating || !newGroupName.trim()}
-                      className="primary"
+                      className="py-2 px-4 border-none rounded-md text-sm cursor-pointer bg-[var(--primary)] text-white"
                     >
                       {isUpdating ? "저장 중..." : "저장"}
                     </button>
                   </div>
                 </div>
               ) : (
-                <div className="group-settings-name-display">
+                <div className="flex items-center justify-between p-3 bg-[var(--bg-secondary)] rounded-lg">
                   <span>{group?.name || "그룹 이름"}</span>
                   <button
                     type="button"
                     onClick={() => setIsEditingName(true)}
-                    className="group-settings-edit-btn"
+                    className="py-1.5 px-3 border-none rounded-md text-xs cursor-pointer bg-[var(--primary)] text-white"
                   >
                     수정
                   </button>
@@ -163,10 +169,10 @@ const GroupSettingsModal = ({
           )}
 
           {isLeader && (
-            <div className="group-settings-section">
-              <h4>그룹 공지사항</h4>
+            <div className="mb-6">
+              <h4 className="m-0 mb-3 text-base font-bold text-[var(--text)]">그룹 공지사항</h4>
               {isEditingAnnouncement ? (
-                <div className="group-settings-announcement-edit">
+                <div className="flex flex-col gap-2">
                   <textarea
                     value={newAnnouncement}
                     onChange={(e) => setNewAnnouncement(e.target.value)}
@@ -185,7 +191,7 @@ const GroupSettingsModal = ({
                       color: "var(--text)",
                     }}
                   />
-                  <div className="group-settings-name-actions">
+                  <div className="flex gap-2 justify-end">
                     <button
                       type="button"
                       onClick={() => {
@@ -193,6 +199,7 @@ const GroupSettingsModal = ({
                         setIsEditingAnnouncement(false);
                       }}
                       disabled={isUpdatingAnnouncement}
+                      className="py-2 px-4 border-none rounded-md text-sm cursor-pointer bg-[var(--bg-secondary)] text-[var(--text)]"
                     >
                       취소
                     </button>
@@ -200,32 +207,32 @@ const GroupSettingsModal = ({
                       type="button"
                       onClick={handleUpdateAnnouncement}
                       disabled={isUpdatingAnnouncement}
-                      className="primary"
+                      className="py-2 px-4 border-none rounded-md text-sm cursor-pointer bg-[var(--primary)] text-white"
                     >
                       {isUpdatingAnnouncement ? "저장 중..." : "저장"}
                     </button>
                   </div>
                 </div>
               ) : (
-                <div className="group-settings-announcement-display">
+                <div>
                   {group?.announcement ? (
-                    <div className="group-settings-announcement-content">
-                      <p>{group.announcement}</p>
+                    <div className="flex flex-col gap-2">
+                      <p className="m-0 text-sm text-[var(--text)]">{group.announcement}</p>
                       <button
                         type="button"
                         onClick={() => setIsEditingAnnouncement(true)}
-                        className="group-settings-edit-btn"
+                        className="self-end py-1.5 px-3 border-none rounded-md text-xs cursor-pointer bg-[var(--primary)] text-white"
                       >
                         수정
                       </button>
                     </div>
                   ) : (
-                    <div className="group-settings-announcement-empty">
-                      <p>공지사항이 없습니다.</p>
+                    <div className="flex items-center justify-between p-3 bg-[var(--bg-secondary)] rounded-lg">
+                      <p className="m-0 text-sm text-[var(--muted)]">공지사항이 없습니다.</p>
                       <button
                         type="button"
                         onClick={() => setIsEditingAnnouncement(true)}
-                        className="group-settings-edit-btn"
+                        className="py-1.5 px-3 border-none rounded-md text-xs cursor-pointer bg-[var(--primary)] text-white"
                       >
                         작성
                       </button>
@@ -237,29 +244,29 @@ const GroupSettingsModal = ({
           )}
 
           {/* 멤버 목록 (그룹장만 방출 가능) */}
-          <div className="group-settings-section">
-            <h4>멤버 관리</h4>
-            <div className="group-settings-members">
+          <div className="mb-6">
+            <h4 className="m-0 mb-3 text-base font-bold text-[var(--text)]">멤버 관리</h4>
+            <div className="flex flex-col gap-2">
               {members.map((member) => (
-                <div key={member.id} className="group-settings-member-item">
-                  <div className="group-settings-member-info">
-                    <div className="group-settings-member-avatar">
+                <div key={member.id} className="flex items-center justify-between p-3 bg-[var(--bg-secondary)] rounded-lg">
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className="w-10 h-10 rounded-full bg-[var(--primary)] flex items-center justify-center text-white font-semibold overflow-hidden">
                       {member.photoURL ? (
-                        <img src={member.photoURL} alt={member.name} />
+                        <img src={member.photoURL} alt={member.name} className="w-full h-full object-cover" />
                       ) : (
                         <span>{member.name?.[0] || "?"}</span>
                       )}
                     </div>
                     <div>
-                      <div className="group-settings-member-name">
+                      <div className="text-sm font-semibold text-[var(--text)] flex items-center gap-1.5">
                         {member.name || "이름 없음"}
                         {member.id === group?.leaderId && (
-                          <span className="group-settings-leader-badge">
+                          <span className="text-[10px] py-0.5 px-1.5 bg-[var(--primary)] text-white rounded font-semibold">
                             그룹장
                           </span>
                         )}
                       </div>
-                      <div className="group-settings-member-meta">
+                      <div className="text-xs text-[var(--muted)] mt-0.5">
                         {member.lp || 0} LP · {member.streakDays || 0}일 연속
                       </div>
                     </div>
@@ -272,7 +279,7 @@ const GroupSettingsModal = ({
                         onClick={() =>
                           handleRemoveMember(member.id, member.name)
                         }
-                        className="group-settings-remove-btn"
+                        className="py-1.5 px-3 border-none rounded-md text-xs cursor-pointer bg-[rgba(239,68,68,0.1)] text-[#ef4444]"
                       >
                         방출
                       </button>
@@ -283,7 +290,7 @@ const GroupSettingsModal = ({
           </div>
 
           {/* 그룹 나가기 / 삭제 */}
-          <div className="group-settings-section">
+          <div>
             {isLeader ? (
               <button
                 type="button"
@@ -309,7 +316,7 @@ const GroupSettingsModal = ({
                     }
                   }
                 }}
-                className="group-settings-danger-btn"
+                className="w-full py-3 px-3 border-none rounded-lg text-sm font-semibold cursor-pointer bg-[rgba(239,68,68,0.1)] text-[#ef4444]"
               >
                 그룹 삭제
               </button>
@@ -317,7 +324,7 @@ const GroupSettingsModal = ({
               <button
                 type="button"
                 onClick={handleLeaveGroup}
-                className="group-settings-danger-btn"
+                className="w-full py-3 px-3 border-none rounded-lg text-sm font-semibold cursor-pointer bg-[rgba(239,68,68,0.1)] text-[#ef4444]"
               >
                 그룹 나가기
               </button>

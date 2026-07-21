@@ -5,7 +5,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import "../styles/verification.css";
 import { CameraIcon, InfoIcon } from "../components/icons";
 import { useAppData } from "../contexts/AppDataContext";
 import { useAuth } from "../contexts/AuthContext";
@@ -27,32 +26,39 @@ const readFileAsDataUrl = (file) =>
     reader.readAsDataURL(file);
   });
 
+const accentBg = {
+  primary: "linear-gradient(135deg,#ecfff5,#d7ffe7)",
+  sunny: "linear-gradient(135deg,#fff8e6,#ffeed1)",
+  clean: "linear-gradient(135deg,#f4f8ff,#e6f0ff)",
+  warning: "linear-gradient(135deg,#fff2f2,#ffe0e0)",
+};
+
 const RecentVerificationItem = ({ entry }) => {
   const [imageError, setImageError] = useState(false);
 
   return (
-    <div className="recent-verification-item">
+    <div className="relative rounded-xl overflow-hidden aspect-square bg-[#f5f5f5] [box-shadow:0_4px_12px_rgba(9,19,31,0.08)] transition-[transform,box-shadow] duration-200">
       {imageError ? (
-        <div className="recent-verification-placeholder">
+        <div className="w-full h-full flex items-center justify-center [background:linear-gradient(135deg,rgba(9,19,31,0.08),rgba(9,19,31,0.04))] text-[32px]">
           <span>📷</span>
         </div>
       ) : (
         <img
           src={entry.imageUrl || entry.imageDataUrl}
           alt={`인증 ${new Date(entry.timestamp).toLocaleDateString("ko-KR")}`}
-          className="recent-verification-image"
+          className="w-full h-full object-cover block"
           onError={() => setImageError(true)}
         />
       )}
-      <div className="recent-verification-info">
-        <p className="recent-verification-date">
+      <div className="absolute bottom-0 left-0 right-0 [background:linear-gradient(to_top,rgba(0,0,0,0.7),transparent)] p-2 text-white">
+        <p className="m-0 text-[11px] font-semibold leading-snug">
           {new Date(entry.timestamp).toLocaleDateString("ko-KR", {
             month: "short",
             day: "numeric",
           })}
         </p>
         {entry.confidence && (
-          <p className="recent-verification-confidence">
+          <p className="mt-0.5 mb-0 text-[10px] opacity-90">
             {Math.round(entry.confidence * 100)}%
           </p>
         )}
@@ -293,33 +299,35 @@ const VerificationPage = () => {
       </div>
 
       {/* 인증 섹션 */}
-      <div className="verification-main-section">
+      <div className="mb-6">
         {/* 오늘의 인증 */}
-        <div className="verification-action-section">
-          <div className="verification-action-header">
+        <div className="py-[15px] max-[520px]:py-5 flex flex-col gap-5">
+          <div className="flex items-start justify-between gap-4">
             <div>
-              <div className="verification-action-title-row">
-                <h3>오늘의 인증</h3>
+              <div className="flex items-center gap-2 mb-2">
+                <h3 className="m-0 text-lg font-bold text-[var(--text)]">오늘의 인증</h3>
                 <div
-                  className={`verification-status-badge ${
-                    home.canVerify ? "available" : "completed"
+                  className={`py-1.5 px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 ${
+                    home.canVerify
+                      ? "bg-[rgba(5,196,107,0.15)] text-[#05c46b]"
+                      : "bg-[rgba(255,127,80,0.15)] text-[#ff7f50]"
                   }`}
                 >
                   {home.canVerify ? "인증 가능" : "완료됨"}
                 </div>
                 <button
                   type="button"
-                  className="info-button"
+                  className="w-8 h-8 rounded-xl border-none bg-[rgba(5,196,107,0.12)] inline-flex items-center justify-center cursor-pointer text-[#05c46b] shrink-0 [&>svg]:w-[18px] [&>svg]:h-[18px] [&>svg]:block [&>svg]:shrink-0"
                   onClick={() => setCertInfoOpen(true)}
                 >
                   <InfoIcon />
                 </button>
               </div>
-              <p className="verification-status-message">
+              <p className="m-0 mb-1.5 text-sm text-[var(--muted)] leading-relaxed">
                 {certificationMessage}
               </p>
               {timeUntilNextVerification && (
-                <p className="verification-next-time">
+                <p className="m-0 text-xs text-[#ff7f50] font-medium">
                   다음 인증까지 약 {timeUntilNextVerification.hours}시간{" "}
                   {timeUntilNextVerification.minutes}분 남았어요
                 </p>
@@ -327,7 +335,7 @@ const VerificationPage = () => {
             </div>
           </div>
           <button
-            className="verification-action-button"
+            className="w-full h-12 max-[520px]:h-11 rounded-2xl border-none bg-[rgba(5,196,107,0.15)] text-[#05c46b] px-6 flex items-center justify-center gap-2 cursor-pointer font-bold text-[15px] max-[520px]:text-sm disabled:opacity-60 disabled:cursor-not-allowed [&>svg]:w-5 [&>svg]:h-5 [&>svg]:block [&>svg]:shrink-0"
             type="button"
             onClick={handleUploadRequest}
             disabled={status === "loading" || !home.canVerify}
@@ -347,35 +355,35 @@ const VerificationPage = () => {
       </div>
 
       {/* 최근 인증 내역 */}
-      <section className="recent-verifications-section">
-        <div className="recent-verifications-header">
-          <h3>최근 인증 내역</h3>
-          <p>지금까지 성공한 인증 사진들을 확인해보세요</p>
+      <section className="mb-6">
+        <div className="mb-4">
+          <h3 className="m-0 mb-1.5 text-lg font-bold text-[var(--text)]">최근 인증 내역</h3>
+          <p className="m-0 text-[13px] text-[var(--muted)]">지금까지 성공한 인증 사진들을 확인해보세요</p>
         </div>
         {isLoadingRecent ? (
-          <div className="recent-verifications-loading">
-            <div className="loading-spinner-small"></div>
+          <div className="py-[60px] px-5 text-center text-[var(--muted)] text-sm flex flex-col items-center gap-4">
+            <div className="w-8 h-8 border-[3px] border-[rgba(9,19,31,0.1)] border-t-[#05c46b] rounded-full animate-spin"></div>
             <p>로딩 중...</p>
           </div>
         ) : recentError ? (
-          <div className="recent-verifications-error">
+          <div className="py-10 px-5 text-center text-[var(--muted)] text-sm flex flex-col items-center gap-4">
             <p>{recentError}</p>
             <button
               type="button"
-              className="retry-button"
+              className="[background:linear-gradient(135deg,#05c46b,#04b85a)] border-none rounded-[10px] py-2.5 px-5 text-sm font-semibold text-white cursor-pointer transition-all duration-200 hover:-translate-y-px hover:[box-shadow:0_4px_12px_rgba(5,196,107,0.3)]"
               onClick={loadRecentVerifications}
             >
               다시 시도
             </button>
           </div>
         ) : recentVerifications.length > 0 ? (
-          <div className="recent-verifications-grid">
+          <div className="grid [grid-template-columns:repeat(auto-fill,minmax(100px,1fr))] max-[520px]:[grid-template-columns:repeat(auto-fill,minmax(80px,1fr))] gap-3 max-[520px]:gap-2.5">
             {recentVerifications.map((entry) => (
               <RecentVerificationItem key={entry.id} entry={entry} />
             ))}
           </div>
         ) : (
-          <div className="recent-verifications-empty">
+          <div className="py-10 px-5 text-center text-[var(--muted)] text-sm">
             <p>아직 인증 내역이 없어요. 첫 인증을 시작해보세요!</p>
           </div>
         )}
@@ -384,38 +392,38 @@ const VerificationPage = () => {
       {/* 인증 처리 팝업 */}
       {isShareModalOpen && pendingImage && (
         <div
-          className="verification-success-modal"
+          className="fixed inset-0 bg-[rgba(0,0,0,0.6)] flex items-center justify-center p-6 max-[520px]:p-4 z-[1000] backdrop-blur-[4px]"
           role="dialog"
           aria-modal="true"
         >
-          <div className="verification-success-modal-content">
+          <div className="w-[min(420px,100%)] [background:linear-gradient(145deg,#ffffff,#f5f9ff)] rounded-3xl p-6 max-[520px]:p-5 flex flex-col gap-5 max-[520px]:gap-4 [box-shadow:0_20px_48px_rgba(9,19,31,0.3)] max-h-[90vh] overflow-y-auto">
             {status === "loading" || isSaving ? (
               <>
-                <div className="verification-success-modal-header">
-                  <h3>
+                <div className="flex items-center justify-between gap-4">
+                  <h3 className="m-0 text-xl max-[520px]:text-lg font-bold text-[var(--text)]">
                     {status === "loading" ? "인증 처리 중..." : "저장 중..."}
                   </h3>
                 </div>
-                <div className="verification-success-modal-body">
-                  <div className="verification-success-image-wrapper">
+                <div className="flex flex-col gap-4 min-h-0 p-0">
+                  <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-[#f5f5f5] [box-shadow:0_8px_24px_rgba(9,19,31,0.12)]">
                     <img
                       src={pendingImage}
                       alt="인증 처리 중인 이미지"
-                      className="verification-success-image"
+                      className="w-full h-full object-cover object-center block"
                     />
-                    <div className="verification-loading-overlay">
-                      <div className="verification-loading-spinner"></div>
+                    <div className="absolute inset-0 bg-[rgba(0,0,0,0.6)] flex items-center justify-center rounded-2xl backdrop-blur-[2px]">
+                      <div className="w-12 max-[520px]:w-10 h-12 max-[520px]:h-10 border-4 max-[520px]:border-[3px] border-[rgba(255,255,255,0.3)] border-t-white rounded-full animate-spin"></div>
                     </div>
                   </div>
                 </div>
               </>
             ) : verificationError ? (
               <>
-                <div className="verification-success-modal-header">
-                  <h3>인증 실패</h3>
+                <div className="flex items-center justify-between gap-4">
+                  <h3 className="m-0 text-xl max-[520px]:text-lg font-bold text-[var(--text)]">인증 실패</h3>
                   <button
                     type="button"
-                    className="verification-success-modal-close"
+                    className="w-8 h-8 border-none bg-[rgba(9,19,31,0.08)] rounded-lg flex items-center justify-center cursor-pointer text-lg text-[var(--text)] shrink-0 transition-[background] duration-200 hover:bg-[rgba(9,19,31,0.12)]"
                     onClick={() => {
                       setIsShareModalOpen(false);
                       setVerificationError(null);
@@ -426,26 +434,26 @@ const VerificationPage = () => {
                     ✕
                   </button>
                 </div>
-                <div className="verification-success-modal-body">
-                  <div className="verification-success-image-wrapper">
+                <div className="flex flex-col gap-4 min-h-0 p-0">
+                  <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-[#f5f5f5] [box-shadow:0_8px_24px_rgba(9,19,31,0.12)]">
                     <img
                       src={pendingImage}
                       alt="인증 실패 사진"
-                      className="verification-success-image"
+                      className="w-full h-full object-cover object-center block"
                     />
                   </div>
-                  <p className="verification-error-message">
+                  <p className="m-0 py-3.5 px-[18px] max-[520px]:py-3 max-[520px]:px-4 [background:linear-gradient(135deg,rgba(255,77,77,0.1),rgba(255,77,77,0.05))] rounded-xl text-[#ff4d4d] text-sm max-[520px]:text-[13px] font-semibold text-center leading-relaxed border border-[rgba(255,77,77,0.2)]">
                     {verificationError}
                   </p>
                 </div>
               </>
             ) : successImageDataUrl ? (
               <>
-                <div className="verification-success-modal-header">
-                  <h3>인증 완료! 🎉</h3>
+                <div className="flex items-center justify-between gap-4">
+                  <h3 className="m-0 text-xl max-[520px]:text-lg font-bold text-[var(--text)]">인증 완료! 🎉</h3>
                   <button
                     type="button"
-                    className="verification-success-modal-close"
+                    className="w-8 h-8 border-none bg-[rgba(9,19,31,0.08)] rounded-lg flex items-center justify-center cursor-pointer text-lg text-[var(--text)] shrink-0 transition-[background] duration-200 hover:bg-[rgba(9,19,31,0.12)]"
                     onClick={() => {
                       setIsShareModalOpen(false);
                       setSuccessImageDataUrl(null);
@@ -457,12 +465,12 @@ const VerificationPage = () => {
                     ✕
                   </button>
                 </div>
-                <div className="verification-success-modal-body">
-                  <div className="verification-success-image-wrapper">
+                <div className="flex flex-col gap-4 min-h-0 p-0">
+                  <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-[#f5f5f5] [box-shadow:0_8px_24px_rgba(9,19,31,0.12)]">
                     <img
                       src={successImageDataUrl}
                       alt="인증 완료 사진"
-                      className="verification-success-image"
+                      className="w-full h-full object-cover object-center block"
                     />
                   </div>
                 </div>
@@ -474,17 +482,18 @@ const VerificationPage = () => {
 
       {/* 인증 주의사항 모달 */}
       {isCertInfoOpen && (
-        <div className="verification-modal" role="dialog" aria-modal="true">
-          <div className="verification-modal-content">
-            <header>
+        <div className="fixed inset-0 bg-[rgba(0,0,0,0.35)] flex items-center justify-center p-6 max-[520px]:p-5 z-[999]" role="dialog" aria-modal="true">
+          <div className="w-[min(520px,100%)] [background:linear-gradient(145deg,#ffffff,#f5f9ff)] rounded-3xl p-6 max-[520px]:p-5 px-[26px] max-[520px]:px-5 flex flex-col gap-[18px] [box-shadow:0_20px_48px_rgba(9,19,31,0.15)]">
+            <header className="flex items-start justify-between gap-[18px]">
               <div>
-                <h3>인증 주의사항</h3>
-                <p>
+                <h3 className="m-0 text-lg font-bold">인증 주의사항</h3>
+                <p className="mt-1.5 mb-0 text-[13px] text-[var(--muted)]">
                   텀블러 인식이 어렵다면, 주의사항에 따라 다시 시도해보세요!
                 </p>
               </div>
               <button
                 type="button"
+                className="border-none bg-[rgba(9,19,31,0.08)] rounded-[14px] py-2 px-3.5 max-[520px]:px-3 cursor-pointer font-semibold whitespace-nowrap shrink-0 max-[520px]:text-[13px]"
                 onClick={() => {
                   setCertInfoOpen(false);
                 }}
@@ -492,17 +501,18 @@ const VerificationPage = () => {
                 닫기
               </button>
             </header>
-            <div className="verification-modal-body">
-              <div className="verification-guide-grid">
+            <div className="flex flex-col gap-3.5">
+              <div className="grid [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))] max-[520px]:grid-cols-1 gap-3.5 max-[520px]:gap-3">
                 {CERT_GUIDE.map((item) => (
                   <article
                     key={item.title}
-                    className={`verification-guide-card accent-${item.accent}`}
+                    className="py-[18px] max-[520px]:py-3.5 px-5 max-[520px]:px-4 rounded-[18px] border-none transition-[transform,box-shadow,border-color] duration-200 flex gap-3.5"
+                    style={{ background: accentBg[item.accent] }}
                   >
-                    <div className="verification-guide-icon">{item.icon}</div>
-                    <div className="verification-guide-text">
-                      <h4>{item.title}</h4>
-                      <p>{item.detail}</p>
+                    <div className="w-[46px] h-[46px] min-w-[46px] shrink-0 rounded-2xl flex items-center justify-center text-[22px] leading-none bg-[rgba(9,19,31,0.06)]">{item.icon}</div>
+                    <div className="flex-1">
+                      <h4 className="m-0 text-[15px] font-bold">{item.title}</h4>
+                      <p className="mt-2.5 max-[520px]:mt-1.5 mb-0 text-[13px] max-[520px]:text-sm text-[var(--text)] leading-[1.45]">{item.detail}</p>
                     </div>
                   </article>
                 ))}
